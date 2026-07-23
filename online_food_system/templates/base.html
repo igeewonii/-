@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}外卖订单管理系统{% endblock %} - 数据库管理</title>
+    <!-- ═══ 外部样式: Bootstrap 5 + Bootstrap Icons + 自定义样式 ═══ -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <!-- ═══ 顶部导航栏: 深色主题、固定顶部、响应式折叠 ═══ -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+        <div class="container-fluid">
+            <!-- 品牌Logo + 链接回仪表盘 -->
+            <a class="navbar-brand" href="{{ url_for('admin_dashboard') }}">
+                <i class="bi bi-database-fill-gear"></i> 外卖订单管理系统
+            </a>
+            <!-- 移动端汉堡菜单按钮 -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <!-- 导航菜单项（根据 active 变量高亮当前页） -->
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if active == 'dashboard' }}"
+                           href="{{ url_for('admin_dashboard') }}">
+                            <i class="bi bi-speedometer2"></i> 仪表盘
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if active == 'orders' }}"
+                           href="{{ url_for('admin_orders') }}">
+                            <i class="bi bi-receipt"></i> 订单管理
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if active == 'users' }}"
+                           href="{{ url_for('admin_users') }}">
+                            <i class="bi bi-people"></i> 用户管理
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if active == 'tables' }}"
+                           href="{{ url_for('admin_tables') }}">
+                            <i class="bi bi-table"></i> 数据表
+                        </a>
+                    </li>
+                </ul>
+                <!-- 当前数据库名 -->
+                <span class="navbar-text text-light">
+                    <i class="bi bi-server"></i>
+                    <small>{{ config['DB_CONFIG']['database'] }}</small>
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ═══ 操作提示消息: 登录成功/操作结果等Flash消息，可关闭 ═══ -->
+    <div class="container-fluid mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- 面包屑导航占位块 -->
+    {% block breadcrumb %}{% endblock %}
+
+    <!-- ═══ 主内容区域: 各页面通过 content 块填充 ═══ -->
+    <main class="container-fluid px-4 py-3">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ═══ 页脚: 版权信息 ═══ -->
+    <footer class="text-center text-muted py-3 mt-4 border-top">
+        <small>外卖订单管理系统 · 数据库课程设计 · Flask + MySQL 8.0 · &copy; 2024</small>
+    </footer>
+
+    <!-- ═══ 外部脚本: Bootstrap JS 基础交互 + jQuery AJAX ═══ -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <!-- 页面自有脚本占位块 -->
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

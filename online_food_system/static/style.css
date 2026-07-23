@@ -1,0 +1,296 @@
+/* ============================================================
+   外卖订单管理系统 - 自定义样式
+   ============================================================ */
+
+/* ---- 通用 ---- */
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: #1a1d23;
+    color: #e1e4e8;
+}
+
+/* ---- 导航栏 ---- */
+.navbar {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+.navbar-dark.bg-dark {
+    background: #16191f !important;
+    border-bottom: 1px solid #2d3139;
+}
+.navbar-brand {
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+.nav-link { color: #b0b8c4 !important; }
+.nav-link.active { font-weight: 600; color: #7c9af2 !important; }
+.nav-link:hover { color: #d0d7e2 !important; }
+
+/* ---- 统计卡片 ---- */
+.stats-card {
+    border-radius: 10px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    border-left: 4px solid;
+    background: #21252b;
+    border-color: #2d3139;
+}
+.stats-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+}
+.stats-card.border-primary { border-left-color: #7c9af2; }
+.stats-card.border-success { border-left-color: #56d364; }
+.stats-card.border-info    { border-left-color: #54bfd4; }
+.stats-card.border-warning { border-left-color: #e3b341; }
+.stats-card.border-danger  { border-left-color: #f47067; }
+.stats-card.border-secondary { border-left-color: #6e7681; }
+
+.bg-gradient { position: relative; }
+.bg-gradient .card-body { position: relative; z-index: 1; }
+
+.stats-icon { font-size: 1.8rem; color: #8b949e; margin-bottom: 5px; }
+.stats-number { font-size: 2rem; font-weight: 700; margin-bottom: 0; color: #e1e4e8; }
+.stats-label { color: #8b949e; font-size: 0.85rem; margin-bottom: 0; }
+
+/* Dashboard stat cards with gradients */
+.stat-card-gradient {
+    border-radius: 16px; border: none;
+    transition: transform .2s, box-shadow .2s; overflow: hidden;
+}
+.stat-card-gradient:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(0,0,0,.4); }
+.stat-icon-box {
+    width: 48px; height: 48px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+}
+
+/* ---- 卡片 ---- */
+.card {
+    background: #21252b;
+    border: 1px solid #2d3139;
+    color: #e1e4e8;
+}
+.card-header {
+    background: #282c34 !important;
+    border-bottom: 1px solid #2d3139;
+    color: #e1e4e8;
+}
+.card-footer {
+    background: #1e2127;
+    border-top: 1px solid #2d3139;
+}
+.list-group-item {
+    background: #21252b;
+    border-color: #2d3139;
+    color: #e1e4e8;
+}
+
+/* ---- 表卡片 ---- */
+.table-card {
+    border-radius: 10px;
+    transition: transform 0.15s, box-shadow 0.15s;
+    background: #21252b;
+    border-color: #2d3139;
+}
+.table-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+}
+
+/* ---- 表格滚动容器 ---- */
+.table-scroll-wrap {
+    max-height: 65vh;
+    overflow-y: auto;
+    border: 1px solid #2d3139;
+    border-radius: 0 0 6px 6px;
+}
+/* ---- 数据表格 ---- */
+.data-table {
+    font-size: 0.875rem;
+    color: #e1e4e8;
+    margin-bottom: 0;
+}
+.data-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+.data-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 11;
+    white-space: nowrap;
+    background: #16191f !important;
+    color: #8b949e !important;
+    font-weight: 600;
+    font-size: 0.78rem;
+    letter-spacing: 0.5px;
+    border-color: #2d3139;
+    border-bottom: 2px solid #3a3f47;
+}
+.data-table tbody tr { background: #21252b; color: #e1e4e8; }
+.data-table tbody tr:hover { background: #282c34 !important; }
+.data-table tbody td {
+    max-width: 300px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: middle;
+    border-color: #2d3139;
+}
+.data-table tbody td:first-child { font-family: monospace; color: #6e7681; }
+
+/* 通用表格暗色主题 */
+.table { color: #e1e4e8; }
+.table-light { background: #16191f !important; color: #8b949e !important; }
+.table-dark { background: #16191f !important; }
+.table-hover tbody tr:hover { background: #282c34 !important; color: #e1e4e8; }
+.table-striped tbody tr:nth-of-type(odd) { background: #1e2127; }
+.table-bordered, .table-bordered th, .table-bordered td { border-color: #2d3139 !important; }
+.table thead th, .table thead td { border-color: #2d3139; }
+.table tbody td { border-color: #2d3139; vertical-align: middle; }
+
+/* 非数据浏览 tab 的表格也加 sticky 头 */
+.table-scroll-wrap .table:not(.data-table) thead { position: sticky; top: 0; z-index: 5; }
+.table-scroll-wrap .table:not(.data-table) thead th {
+    background: #16191f !important; color: #8b949e !important; font-weight: 600;
+}
+
+.cell-truncate {
+    max-width: 250px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 数据表行数指示 */
+.row-count-badge {
+    display: inline-block;
+    width: 8px; height: 8px; border-radius: 50%;
+    margin-right: 6px;
+}
+.row-count-high { background: #56d364; }
+.row-count-mid  { background: #e3b341; }
+.row-count-low  { background: #6e7681; }
+.row-count-zero { background: #3a3f47; }
+
+/* NULL值样式 */
+.null-value {
+    font-family: monospace;
+    color: #6e7681;
+    font-style: italic;
+    font-size: 0.8rem;
+}
+
+/* 金额列样式 */
+.amount-cell { font-family: monospace; font-weight: 600; }
+.amount-positive { color: #56d364; }
+.amount-negative { color: #f47067; }
+.amount-zero { color: #6e7681; }
+
+/* 布尔值样式 */
+.bool-true { color: #56d364; }
+.bool-false { color: #f47067; }
+
+/* 表结构视图的列类型标签 */
+.type-badge {
+    font-family: monospace;
+    font-size: 0.75rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: #3a3f47;
+    color: #b0b8c4;
+}
+
+/* ---- SQL编辑器 ---- */
+.sql-editor {
+    font-family: "Cascadia Code", "Fira Code", "Consolas", "Monaco", monospace;
+    font-size: 14px;
+    line-height: 1.5;
+    background: #16191f;
+    color: #e1e4e8;
+    border: 1px solid #3a3f47;
+    resize: vertical;
+}
+.sql-editor:focus {
+    background: #0d1117;
+    color: #e1e4e8;
+    border-color: #7c9af2;
+    box-shadow: 0 0 0 0.2rem rgba(124, 154, 242, 0.25);
+}
+
+/* ---- 代码预览 ---- */
+.json-preview {
+    font-size: 11px;
+    background: #3a3f47;
+    padding: 2px 4px;
+    border-radius: 3px;
+    color: #e1e4e8;
+}
+pre code {
+    font-family: "Cascadia Code", "Fira Code", "Consolas", "Monaco", monospace;
+}
+
+/* ---- 表单 ---- */
+.form-control, .form-select {
+    background: #16191f;
+    border-color: #3a3f47;
+    color: #e1e4e8;
+}
+.form-control:focus, .form-select:focus {
+    background: #0d1117;
+    border-color: #7c9af2;
+    color: #e1e4e8;
+    box-shadow: 0 0 0 0.2rem rgba(124,154,242,.2);
+}
+
+/* ---- 导航标签 ---- */
+.nav-tabs { border-color: #2d3139; }
+.nav-tabs .nav-link { color: #8b949e; border-color: transparent; }
+.nav-tabs .nav-link.active { color: #e1e4e8; background: #21252b; border-color: #2d3139 #2d3139 #21252b; }
+.nav-tabs .nav-link:hover:not(.active) { color: #e1e4e8; border-color: #3a3f47 #3a3f47 #21252b; }
+
+/* ---- 弹窗 ---- */
+.modal-content { background: #21252b; border-color: #2d3139; }
+.modal-header { border-color: #2d3139; }
+.modal-footer { border-color: #2d3139; }
+
+/* ---- 警告 ---- */
+.alert { border: none; }
+
+/* ---- 文本颜色 ---- */
+.text-muted { color: #8b949e !important; }
+
+/* ---- 响应式 ---- */
+@media (max-width: 768px) {
+    .stats-number {
+        font-size: 1.5rem;
+    }
+    .data-table {
+        font-size: 0.75rem;
+    }
+}
+
+/* ---- 面包屑 ---- */
+.breadcrumb {
+    background: transparent;
+}
+
+/* ---- 页脚 ---- */
+footer {
+    font-size: 0.8rem;
+    color: #6e7681;
+    border-color: #2d3139 !important;
+}
+
+/* ---- 按钮暗色适配 ---- */
+.btn-outline-secondary { color: #b0b8c4; border-color: #3a3f47; }
+.btn-outline-secondary:hover { background: #3a3f47; color: #e1e4e8; }
+
+/* ---- Chart.js 暗色文字 ---- */
+.card-body canvas { margin: 0 auto; }
+
+/* ---- 打印/导出优化 ---- */
+@media print {
+    .navbar, footer, .breadcrumb, .btn {
+        display: none !important;
+    }
+}

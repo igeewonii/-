@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+{% block title %}{{ table_name }}{% endblock %}
+
+<!-- ═══ 面包屑: 首页 > 数据表 > 当前表名 ═══ -->
+{% block breadcrumb %}
+<nav aria-label="breadcrumb" class="px-4 pt-2">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="{{ url_for('admin_dashboard') }}">首页</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('admin_tables') }}">数据表</a></li>
+        <li class="breadcrumb-item active">{{ table_name }}</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<!-- ═══ 表名标题 + 行数 ═══ -->
+<div class="row mb-3">
+    <div class="col">
+        <h3>
+            <i class="bi bi-grid-3x3-gap-fill"></i> {{ table_name }}
+            <small class="text-muted fs-6">({{ total_rows | format_number }} 行数据)</small>
+        </h3>
+    </div>
+</div>
+
+<!-- ═══ Tab 导航: 数据浏览 / 表结构 / 索引 / 外键 / DDL ═══ -->
+<ul class="nav nav-tabs mb-3" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-data" type="button">
+            <i class="bi bi-list-ul"></i> 数据浏览
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-structure" type="button">
+            <i class="bi bi-diagram-2"></i> 表结构
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-indexes" type="button">
+            <i class="bi bi-search"></i> 索引 ({{ indexes|length }})
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-fkeys" type="button">
+            <i class="bi bi-link-45deg"></i> 外键 ({{ fkeys|length }})
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-ddl" type="button">
+            <i class="bi bi-code-slash"></i> DDL
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <!-- ═══ Tab1: 数据浏览 ── 搜索 + 分页 + 数据表格 ═══ -->
+    <div class="tab-pane fade show active" id="tab-data">
+        <!-- 分页导航 -->
+        <div class="row mb-3">
+            <div class="col-md-6">
+            </div>
+            <!-- 分页按钮组: 首页 / 上一页 / 当前页 / 下一页 / 末页 -->
+            <div class="col-md-6 text-end">
+                <span class="text-muted align-middle me-3">
+                    共 {{ total_rows | format_number }} 行 |
+                    第 {{ page }} / {{ total_pages }} 页
+                </span>
+                <div class="btn-group">
+                    <a href="{{ url_for('admin_table_detail', table_name=table_name, page=1, per_page=per_page) }}"
+                       class="btn btn-sm btn-outline-secondary {{ 'disabled' if page <= 1 }}">««</a>
+                    <a href="{{ url_for('admin_table_detail', table_name=table_name, page=page-1, per_page=per_page) }}"
+                       class="btn btn-sm btn-outline-secondary {{ 'disabled' if page <= 1 }}">«</a>
+                    <span class="btn btn-sm btn-outline-secondary disabled">{{ page }}</span>
+                    <a href="{{ url_for('admin_table_detail', table_name=table_name, page=page+1, per_page=per_page) }}"
+                       class="btn btn-sm btn-outline-secondary {{ 'disabled' if page >= total_pages }}">»</a>
+                    <a href="{{ url_for('admin_table_detail', table_name=table_name, page=total_pages, per_page=per_page) }}"
+                       class="btn btn-sm btn-outline-secondary {{ 'disabled' if page >= total_pages }}">»»</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 数据表格: 横向可滚动 -->
+        <div class="table-scroll-wrap">
+            <table class="table table-sm table-hover table-bordered data-table">
+                <thead>
+                    <tr>
+                        <th class="text-center" style="width:40px;">#</th>
+                        {% for col in columns %}
+                        <th title="{{ col.comment or col.name }}">
+                            {{ col.name }}
+                            {% if 'auto_increment' in (col.extra or '') %}
+                            <span class="badge bg-warning text-dark">PK</span>
+                            {% endif %}
+                        </th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr>
+                        <td class="text-center text-muted small">{{ (page-1) * per_page + loop.index }}</td>
+                        {% for col in columns %}
+                        <td class="cell-truncate" title="{{ row[col.name] if row[col.name] is not none else 'NULL' }}">
+                            {% if row[col.name] is none %}
+                            <span class="text-muted fst-italic">NULL</span>
+                            {% elif col.type and 'json' in col.type.lower() and row[col.name] is string %}
+                            <code class="json-preview">{{ row[col.name] | string | truncate(80) }}</code>
+                            {% else %}
+                            {{ row[col.name] | string | truncate(200) }}
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="{{ columns|length + 1 }}" class="text-center text-muted py-5">
+                            <i class="bi bi-inbox" style="font-size:3rem;"></i>
+                            <p class="mt-2">暂无数据</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 底部分页: 每页行数切换 + 当前范围提示 -->
+        <div class="row">
+            <div class="col-md-6">
+                <form method="GET" action="{{ url_for('admin_table_detail', table_name=table_name) }}" class="row g-2">
+                    <div class="col-auto">
+                        <label class="col-form-label col-form-label-sm">每页:</label>
+                    </div>
+                    <div class="col-auto">
+                        <select name="per_page" class="form-select form-select-sm" onchange="this.form.submit()">
+                            {% for n in [10, 20, 50, 100] %}
+                            <option value="{{ n }}" {{ 'selected' if per_page == n }}>{{ n }} 行</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="col-md-6 text-end">
+                <span class="text-muted small">
+                    显示 {{ (page-1)*per_page + 1 if rows else 0 }} -
+                    {{ [(page-1)*per_page + rows|length, total_rows]|min }} /
+                    共 {{ total_rows | format_number }} 行
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ Tab2: 表结构 ── 列名/类型/是否可空/默认值/额外/注释 ═══ -->
+    <div class="tab-pane fade" id="tab-structure">
+        <div class="table-scroll-wrap">
+            <table class="table table-sm table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>列名</th>
+                        <th>数据类型</th>
+                        <th>允许NULL</th>
+                        <th>默认值</th>
+                        <th>额外</th>
+                        <th>注释</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for col in columns %}
+                    <tr>
+                        <td class="text-muted">{{ col.position }}</td>
+                        <td>
+                            <strong>{{ col.name }}</strong>
+                            {% if 'auto_increment' in (col.extra or '') %}
+                            <span class="badge bg-warning text-dark">PK</span>
+                            {% endif %}
+                        </td>
+                        <td><code>{{ col.type }}</code></td>
+                        <td>{{ '是' if col.nullable == 'YES' else '否' }}</td>
+                        <td>
+                            {% if col.default_value is not none %}
+                            <code>{{ col.default_value }}</code>
+                            {% else %}
+                            <span class="text-muted">NULL</span>
+                            {% endif %}
+                        </td>
+                        <td><small>{{ col.extra or '-' }}</small></td>
+                        <td><small class="text-muted">{{ col.comment or '-' }}</small></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ═══ Tab3: 索引 ── 索引名/包含列/类型/唯一性 ═══ -->
+    <div class="tab-pane fade" id="tab-indexes">
+        <div class="table-scroll-wrap">
+            <table class="table table-sm table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>索引名</th>
+                        <th>包含列</th>
+                        <th>类型</th>
+                        <th>唯一性</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for idx in indexes %}
+                    <tr>
+                        <td><strong>{{ idx.name }}</strong></td>
+                        <td><code>{{ idx.columns }}</code></td>
+                        <td><span class="badge bg-info">{{ idx.type }}</span></td>
+                        <td>
+                            {% if idx.non_unique == 0 %}
+                            <span class="badge bg-success">唯一</span>
+                            {% else %}
+                            <span class="badge bg-secondary">非唯一</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ═══ Tab4: 外键 ── 约束名/本表列/引用表/引用列，可点击跳转到引用表 ═══ -->
+    <div class="tab-pane fade" id="tab-fkeys">
+        {% if fkeys %}
+        <div class="table-scroll-wrap">
+            <table class="table table-sm table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>约束名</th>
+                        <th>本表列</th>
+                        <th>引用表</th>
+                        <th>引用列</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for fk in fkeys %}
+                    <tr>
+                        <td><code>{{ fk.name }}</code></td>
+                        <td><strong>{{ fk.column_name }}</strong></td>
+                        <td>
+                            <a href="{{ url_for('admin_table_detail', table_name=fk.ref_table) }}">
+                                {{ fk.ref_table }}
+                            </a>
+                        </td>
+                        <td><strong>{{ fk.ref_column }}</strong></td>
+                        <td>
+                            <a href="{{ url_for('admin_table_detail', table_name=fk.ref_table) }}"
+                               class="btn btn-sm btn-outline-secondary">→</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-link-45deg" style="font-size:3rem;"></i>
+            <p class="mt-2">此表没有外键约束</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- ═══ Tab5: DDL ── 显示建表语句，支持一键复制 ═══ -->
+    <div class="tab-pane fade" id="tab-ddl">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-code-slash"></i> CREATE TABLE 语句</span>
+                <button class="btn btn-sm btn-outline-secondary" onclick="copyDDL()">
+                    <i class="bi bi-clipboard"></i> 复制
+                </button>
+            </div>
+            <div class="card-body bg-dark text-light">
+                <pre id="ddl-content" class="mb-0" style="white-space: pre-wrap; font-size:13px;"><code class="language-sql">{{ create_sql }}</code></pre>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+<!-- ═══ 页面脚本: 复制DDL到剪贴板 ═══ -->
+{% block extra_scripts %}
+<script>
+function copyDDL() {
+    const ddl = document.getElementById('ddl-content').innerText;
+    navigator.clipboard.writeText(ddl).then(() => {
+        alert('DDL已复制到剪贴板');
+    });
+}
+</script>
+{% endblock %}

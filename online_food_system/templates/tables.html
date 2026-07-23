@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}数据表{% endblock %}
+
+{% block content %}
+<!-- ═══ 页头: 标题 + 表总数 ═══ -->
+<div class="row mb-3">
+    <div class="col">
+        <h3><i class="bi bi-table"></i> 数据表列表</h3>
+        <p class="text-muted">共 {{ tables|length }} 张表</p>
+    </div>
+</div>
+
+<!-- ═══ 表卡片网格: 每张表一个卡片，点击进入详情 ═══ -->
+<div class="row">
+    {% for t in tables %}
+    <div class="col-xl-3 col-lg-4 col-md-6 mb-3">
+        <div class="card table-card h-100">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <a href="{{ url_for('admin_table_detail', table_name=t.name) }}" class="text-decoration-none">
+                        <i class="bi bi-grid-3x3-gap-fill"></i> {{ t.name }}
+                    </a>
+                </h5>
+                <p class="card-text text-muted small">{{ t.comment or '暂无说明' }}</p>
+            </div>
+            <!-- 卡片底部: 行数 / 引擎 / 大小 -->
+            <div class="card-footer bg-transparent">
+                <div class="row text-center small">
+                    <div class="col">
+                        <span class="text-muted d-block">行数</span>
+                        <strong>{{ t.row_count | format_number }}</strong>
+                    </div>
+                    <div class="col">
+                        <span class="text-muted d-block">引擎</span>
+                        <span class="badge bg-secondary">{{ t.engine }}</span>
+                    </div>
+                    <div class="col">
+                        <span class="text-muted d-block">大小(KB)</span>
+                        <strong>{{ t.data_size_kb }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

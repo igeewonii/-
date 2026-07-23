@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}订单详情{% endblock %}
+
+<!-- ═══ 面包屑导航: 返回订单列表 ═══ -->
+{% block breadcrumb %}
+<nav class="px-3 py-2"><a href="{{ url_for('admin_orders') }}" class="text-decoration-none"><i class="bi bi-arrow-left"></i> 返回订单管理</a></nav>
+{% endblock %}
+
+{% block content %}
+<!-- ═══ 时间线样式: 状态流转可视化 ═══ -->
+<style>
+.timeline { position:relative; padding-left:24px; }
+.timeline-item { position:relative; padding-bottom:16px; }
+.timeline-item::before { content:''; position:absolute; left:-20px; top:4px; width:10px; height:10px; border-radius:50%; background:#3498db; }
+.timeline-item::after { content:''; position:absolute; left:-16px; top:14px; width:2px; height:calc(100% - 14px); background:#ddd; }
+</style>
+
+<div class="row g-3">
+    <!-- ═══ 左侧: 订单核心信息 ═══ -->
+    <div class="col-lg-8">
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <strong><i class="bi bi-receipt"></i> {{ order.order_no }}</strong>
+                <!-- 订单状态徽章 -->
+                <span class="badge bg-{{ {'pending':'warning','accepted':'info','delivering':'primary','completed':'success','cancelled':'danger'}[order.status] }} fs-6">
+                    {{ {'pending':'待接单','accepted':'已接单','delivering':'配送中','completed':'已完成','cancelled':'已取消'}[order.status] }}
+                </span>
+            </div>
+            <div class="card-body">
+                <!-- 顾客 + 商家 信息 -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <h6><i class="bi bi-person"></i> 顾客信息</h6>
+                        <p class="mb-0">{{ order.nickname }}</p>
+                        <small class="text-muted">{{ order.user_phone }}</small>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="bi bi-shop"></i> 商家信息</h6>
+                        <p class="mb-0">{{ order.merchant_name }}</p>
+                        <small class="text-muted">{{ order.merchant_phone }}</small>
+                    </div>
+                </div>
+                <!-- 骑手 + 收货地址 -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <h6><i class="bi bi-bicycle"></i> 骑手</h6>
+                        <p class="mb-0">{{ order.rider_name }}</p>
+                        <small class="text-muted">{{ order.rider_phone if order.rider_phone else '' }}</small>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="bi bi-geo-alt"></i> 收货地址</h6>
+                        <p class="mb-0 small">{{ order.address_snapshot }}</p>
+                    </div>
+                </div>
+                <!-- 金额明细: 商品金额 / 配送费 / 实付 -->
+                <div class="row">
+                    <div class="col-md-4"><strong>商品金额:</strong> ¥{{ order.total_amount }}</div>
+                    <div class="col-md-4"><strong>配送费:</strong> ¥{{ order.delivery_fee }}</div>
+                    <div class="col-md-4"><strong class="text-danger">实付: ¥{{ order.actual_amount }}</strong></div>
+                </div>
+                <!-- 备注 + 取消原因（如适用） -->
+                {% if order.remark %}<div class="mt-2"><strong>备注:</strong> {{ order.remark }}</div>{% endif %}
+                {% if order.cancel_reason %}<div class="mt-2 text-danger"><strong>取消原因:</strong> {{ order.cancel_reason }}</div>{% endif %}
+                <!-- 下单时间 + 完成时间 -->
+                <div class="mt-2"><strong>时间:</strong> {{ order.created_at }}</div>
+                {% if order.completed_at %}<div><strong>完成时间:</strong> {{ order.completed_at }}</div>{% endif %}
+
+                <!-- 强制取消按钮: 仅非终态订单显示 -->
+                {% if order.status not in ('completed','cancelled') %}
+                <button class="btn btn-danger mt-3" onclick="cancelOrder({{ order.order_id }})"><i class="bi bi-x-circle"></i> 强制取消订单（恢复库存）</button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ 右侧: 商品明细 + 状态流转时间线 ═══ -->
+    <div class="col-lg-4">
+        <!-- 商品明细表: 名称/单价/数量/小计 -->
+        <div class="card mb-3">
+            <div class="card-header"><strong>商品明细</strong></div>
+            <table class="table table-sm mb-0"><thead><tr><th>商品</th><th>单价</th><th>数量</th><th>小计</th></tr></thead>
+            <tbody>{% for i in items %}<tr><td>{{ i.product_name }}</td><td>¥{{ i.price }}</td><td>{{ i.quantity }}</td><td>¥{{ i.subtotal }}</td></tr>{% endfor %}</tbody></table>
+        </div>
+        <!-- 状态轨迹: 时间线展示订单从下单到完成/取消的全过程 -->
+        <div class="card">
+            <div class="card-header"><strong>状态轨迹</strong></div>
+            <div class="card-body">
+                <div class="timeline">
+                    {% for s in status_logs %}
+                    <div class="timeline-item">
+                        <small class="text-muted">{{ s.created_at }}</small><br>
+                        {{ {'pending':'用户提交订单','accepted':'商家已接单','delivering':'配送中','completed':'已完成','cancelled':'已取消'}.get(s.to_status,s.to_status) }}
+                        <small class="text-muted"> - {{ s.remark or '' }} ({{ s.operator_role or '系统' }})</small>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+<!-- ═══ 页面脚本: AJAX 取消订单 ═══ -->
+{% block extra_scripts %}
+<script>
+function cancelOrder(oid) {
+    if (!confirm('确定取消该订单？库存将会恢复，已支付的金额需手动处理。')) return;
+    fetch('/api/admin/order/cancel', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({order_id: oid, reason: '管理员强制取消'})
+    })
+    .then(r => r.json())
+    .then(d => { alert(d.msg); if (d.success) location.reload(); });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>订单详情</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+body{background:#f5f6fa}
+.timeline{position:relative;padding-left:24px}.timeline-item{position:relative;padding-bottom:16px}.timeline-item::before{content:'';position:absolute;left:-20px;top:4px;width:10px;height:10px;border-radius:50%;background:#3498db}.timeline-item::after{content:'';position:absolute;left:-16px;top:14px;width:2px;height:calc(100% - 14px);background:#ddd}
+.status-pending{color:#e67e22}.status-accepted{color:#2ecc71}.status-delivering{color:#3498db}.status-completed{color:#27ae60}.status-cancelled{color:#e74c3c}
+.rating-stars{display:inline-flex;gap:4px;cursor:pointer}.rating-stars .star{font-size:1.8rem;color:#ddd;transition:color 0.15s}.rating-stars .star.active,.rating-stars .star.hover{color:#f39c12}.rating-stars.readonly{cursor:default}.rating-row{margin-bottom:12px}.rating-row label{font-weight:600;margin-right:10px;min-width:70px}
+</style></head><body>
+<nav class="navbar navbar-dark bg-primary"><div class="container"><a class="navbar-brand" href="/user"><i class="bi bi-shop"></i> 外卖订单管理系统</a><a href="/user/orders" class="btn btn-outline-light btn-sm">返回订单列表</a></div></nav>
+<div class="container py-4"><h4>订单详情 - {{ order.order_no }}</h4>
+<div class="card mb-3"><div class="card-header"><strong>{{ order.merchant_name }}</strong></div><div class="card-body">
+<p>状态: <span class="fw-bold status-{{ order.status }}">{{ {'pending':'待接单','accepted':'商家已接单','delivering':'配送中','completed':'已完成','cancelled':'已取消'}.get(order.status,order.status) }}</span></p>
+<p>商品金额: <strong>¥{{ order.total_amount }}</strong> | 配送费: ¥{{ order.delivery_fee }} | <span class="text-danger fw-bold">实付: ¥{{ order.actual_amount }}</span></p>
+<p>骑手: {{ order.rider_name }} {{ order.rider_phone }}</p>
+<p>下单时间: {{ order.created_at }}</p>
+{% if order.status == 'delivering' %}<button class="btn btn-success" onclick="confirmOrder({{ order.order_id }})"><i class="bi bi-check-circle"></i> 确认收货</button>{% endif %}
+{% if order.status in ('pending','accepted') %}<button class="btn btn-danger" onclick="cancelOrder({{ order.order_id }})"><i class="bi bi-x-circle"></i> 取消订单</button>{% endif %}
+</div></div>
+
+<!-- 评分区域：已完成订单显示 -->
+{% if order.status == 'completed' %}
+<div class="card mb-3" id="rating-card">
+<div class="card-header"><i class="bi bi-star-fill text-warning"></i> 订单评分</div>
+<div class="card-body">
+{% if rating %}
+<!-- 已评分：只读展示 -->
+<div class="rating-row"><label>商家评分</label><span class="rating-stars readonly">{% for i in range(1,6) %}<span class="star {{ 'active' if i <= rating.merchant_rating else '' }}">★</span>{% endfor %}</span></div>
+<div class="rating-row"><label>骑手评分</label><span class="rating-stars readonly">{% for i in range(1,6) %}<span class="star {{ 'active' if i <= rating.rider_rating else '' }}">★</span>{% endfor %}</span></div>
+<small class="text-muted">已于 {{ rating.created_at }} 提交评分</small>
+{% else %}
+<!-- 未评分：可交互打分 -->
+<div class="rating-row"><label>商家评分</label><span class="rating-stars" id="merchant-stars" data-rating="0">{% for i in range(1,6) %}<span class="star" data-value="{{ i }}">★</span>{% endfor %}</span><span class="text-muted ms-2" id="merchant-label"></span></div>
+<div class="rating-row"><label>骑手评分</label><span class="rating-stars" id="rider-stars" data-rating="0">{% for i in range(1,6) %}<span class="star" data-value="{{ i }}">★</span>{% endfor %}</span><span class="text-muted ms-2" id="rider-label"></span></div>
+<button class="btn btn-warning btn-sm mt-2" id="submit-rating" disabled onclick="submitRating({{ order.order_id }})"><i class="bi bi-send"></i> 提交评分</button>
+<small class="text-muted ms-2" id="rating-msg"></small>
+{% endif %}
+</div></div>
+{% endif %}
+
+<div class="card mb-3"><div class="card-header">商品明细</div><table class="table mb-0"><thead><tr><th>商品</th><th>单价</th><th>数量</th><th>小计</th></tr></thead><tbody>{% for i in items %}<tr><td>{{ i.product_name }}</td><td>¥{{ i.price }}</td><td>{{ i.quantity }}</td><td>¥{{ i.subtotal }}</td></tr>{% endfor %}</tbody></table></div>
+<div class="card"><div class="card-header">状态轨迹</div><div class="card-body"><div class="timeline">{% for s in status_logs %}<div class="timeline-item"><small class="text-muted">{{ s.created_at }}</small><br>{{ {'pending':'用户提交订单','accepted':'商家已接单','delivering':'配送中','completed':'已完成','cancelled':'已取消'}.get(s.to_status,s.to_status) }} <small class="text-muted">- {{ s.remark or '' }}</small></div>{% endfor %}</div></div></div></div>
+<script>
+function confirmOrder(oid){if(confirm('确认收到商品？')){fetch('/api/order/confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order_id:oid})}).then(r=>r.json()).then(d=>{alert(d.msg);if(d.success)location.reload();});}}
+function cancelOrder(oid){if(confirm('确定取消此订单？')){fetch('/api/order/cancel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order_id:oid,reason:'用户主动取消'})}).then(r=>r.json()).then(d=>{alert(d.msg);if(d.success)location.reload();});}}
+
+// 星星评分交互
+(function(){
+var labels = {1:'非常差',2:'较差',3:'一般',4:'较好',5:'非常好'};
+function bindStars(id, labelId){
+var el = document.getElementById(id);
+if(!el) return;
+el.querySelectorAll('.star').forEach(function(s){
+s.addEventListener('click',function(){
+var v = parseInt(this.dataset.value);
+el.dataset.rating = v;
+el.querySelectorAll('.star').forEach(function(ss,i){ss.classList.toggle('active',i<v);});
+document.getElementById(labelId).textContent = labels[v];
+checkReady();
+});
+s.addEventListener('mouseenter',function(){
+var v = parseInt(this.dataset.value);
+el.querySelectorAll('.star').forEach(function(ss,i){ss.classList.toggle('hover',i<v);});
+});
+s.addEventListener('mouseleave',function(){
+el.querySelectorAll('.star').forEach(function(ss){ss.classList.remove('hover');});
+});
+});
+}
+function checkReady(){
+var mr = parseInt(document.getElementById('merchant-stars').dataset.rating);
+var rr = parseInt(document.getElementById('rider-stars').dataset.rating);
+document.getElementById('submit-rating').disabled = !(mr > 0 && rr > 0);
+}
+bindStars('merchant-stars','merchant-label');
+bindStars('rider-stars','rider-label');
+})();
+
+function submitRating(oid){
+var mr = parseInt(document.getElementById('merchant-stars').dataset.rating);
+var rr = parseInt(document.getElementById('rider-stars').dataset.rating);
+fetch('/api/order/rate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order_id:oid, merchant_rating:mr, rider_rating:rr})}).then(r=>r.json()).then(d=>{
+document.getElementById('rating-msg').textContent = d.msg;
+if(d.success) location.reload();
+});
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script></body></html>

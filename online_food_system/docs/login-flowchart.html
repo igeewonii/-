@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录模块流程图 - 外卖订单管理系统</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+    <style>
+        :root {
+            --surface: #ffffff;
+            --text-primary: #1a1a2e;
+            --text-secondary: #555;
+            --border: #e0e0e0;
+            --bg: #f5f6fa;
+            --accent: #4f46e5;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --surface: #1e1e2e;
+                --text-primary: #e0e0e0;
+                --text-secondary: #a0a0a0;
+                --border: #333;
+                --bg: #14141f;
+                --accent: #818cf8;
+            }
+        }
+        body {
+            margin: 0;
+            padding: 24px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            font-size: 0.95rem;
+        }
+        .chart-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 32px 24px;
+            margin-bottom: 28px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+        .chart-section h2 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 0 0 6px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .chart-section h2 .icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+        .icon-login { background: #ede9fe; color: #7c3aed; }
+        .icon-auth { background: #fef3c7; color: #d97706; }
+        .icon-lifecycle { background: #dbeafe; color: #2563eb; }
+        .chart-section .desc {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-bottom: 20px;
+        }
+        .mermaid {
+            display: flex;
+            justify-content: center;
+            overflow-x: auto;
+        }
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .legend-swatch {
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            flex-shrink: 0;
+        }
+        .swatch-success { background: #22c55e; }
+        .swatch-error { background: #ef4444; }
+        .swatch-warning { background: #f59e0b; }
+        .swatch-info { background: #3b82f6; }
+        .swatch-process { background: #8b5cf6; }
+
+        .key-points {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-top: 24px;
+        }
+        .key-point {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px 20px;
+        }
+        .key-point h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin: 0 0 6px 0;
+        }
+        .key-point p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-success { background: #dcfce7; color: #166534; }
+        .badge-danger { background: #fecaca; color: #991b1b; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-info { background: #dbeafe; color: #1e40af; }
+
+        /* Mermaid dark mode support */
+        .mermaid .label { font-family: inherit !important; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <h1>🔐 登录模块流程图</h1>
+    <p class="subtitle">外卖订单管理系统 · 认证与授权流程设计</p>
+
+    <!-- ===== 核心登录流程 ===== -->
+    <div class="chart-section">
+        <h2><span class="icon icon-login">🔑</span> 核心登录流程</h2>
+        <p class="desc">从用户访问登录页到完成身份认证的全过程，包含所有校验分支与错误处理。</p>
+        <div class="mermaid">
+flowchart TD
+    A(["🌐 用户访问 /login"]) --> B{"请求方法"}
+    B -->|"GET"| C["📄 返回 login.html<br/>渲染登录表单"]
+    C --> D(["👤 用户看到登录页"])
+
+    B -->|"POST"| E["📥 接收表单数据<br/>username / password"]
+
+    E --> F{"用户名或密码<br/>是否为空？"}
+    F -->|"是"| F1["⚠️ flash: '请输入用户名和密码'"]
+    F1 --> C
+
+    F -->|"否"| G["🔍 查询数据库<br/>SELECT * FROM user<br/>WHERE username = ?"]
+
+    G --> H{"用户是否存在？"}
+    H -->|"不存在"| H1["❌ flash: '用户名或密码错误'"]
+    H1 --> C
+
+    H -->|"存在"| I{"密码验证<br/>verify_password()"}
+    I -->|"不匹配"| I1["❌ flash: '用户名或密码错误'"]
+    I1 --> C
+
+    I -->|"匹配"| J{"账户状态<br/>user.status == 0？"}
+    J -->|"已禁用"| J1["🚫 flash: '账户已被禁用<br/>请联系管理员'"]
+    J1 --> C
+
+    J -->|"正常 (status≠0)"| K["✅ 创建 Session<br/>━━━━━━━━━━━━━<br/>user_id<br/>username<br/>nickname<br/>role"]
+
+    K --> L{"用户角色？"}
+
+    L -->|"merchant"| M1["🏪 查询 merchant 表<br/>获取 merchant_id → session"]
+    L -->|"rider"| M2["🛵 查询 rider 表<br/>获取 rider_id → session"]
+    L -->|"user / admin"| M3["直接进入 dashboard"]
+
+    M1 --> N["🎉 flash: '欢迎回来，{nickname}！'"]
+    M2 --> N
+    M3 --> N
+
+    N --> O["🔀 重定向至 /dashboard"]
+
+    O --> P{"dashboard 路由<br/>根据 role 分发"}
+    P -->|"admin"| P1["📊 admin_dashboard"]
+    P -->|"merchant"| P2["🏪 merchant_dashboard"]
+    P -->|"rider"| P3["🛵 rider_dashboard"]
+    P -->|"user"| P4["🏠 user_dashboard"]
+
+    style A fill:#f0f0ff,stroke:#4f46e5,stroke-width:2px
+    style D fill:#f0f0ff,stroke:#4f46e5,stroke-width:2px
+    style G fill:#ede9fe,stroke:#7c3aed,color:#4a148c
+    style K fill:#dcfce7,stroke:#22c55e,stroke-width:2px,color:#14532d
+    style N fill:#dcfce7,stroke:#22c55e,color:#14532d
+    style F1 fill:#fef3c7,stroke:#f59e0b,color:#78350f
+    style H1 fill:#fee2e2,stroke:#ef4444,color:#7f1d1d
+    style I1 fill:#fee2e2,stroke:#ef4444,color:#7f1d1d
+    style J1 fill:#fee2e2,stroke:#ef4444,color:#7f1d1d
+        </div>
+        <div class="legend">
+            <div class="legend-item"><span class="legend-swatch swatch-process"></span> 数据处理</div>
+            <div class="legend-item"><span class="legend-swatch swatch-success"></span> 成功路径</div>
+            <div class="legend-item"><span class="legend-swatch swatch-error"></span> 错误/拒绝</div>
+            <div class="legend-item"><span class="legend-swatch swatch-warning"></span> 警告提示</div>
+            <div class="legend-item"><span class="legend-swatch swatch-info"></span> 入口/页面</div>
+        </div>
+    </div>
+
+    <!-- ===== 认证拦截器 ===== -->
+    <div class="chart-section">
+        <h2><span class="icon icon-auth">🛡️</span> 认证装饰器流程</h2>
+        <p class="desc">两个核心装饰器 <code>@login_required</code> 和 <code>@role_required</code> 的拦截逻辑。</p>
+        <div class="mermaid">
+flowchart TD
+    subgraph DECORATOR1["@login_required 装饰器"]
+        direction TB
+        A1(["📥 请求受保护路由"]) --> B1{"session 中<br/>是否存在 user_id？"}
+        B1 -->|"否"| C1["🔀 重定向到 /login"]
+        B1 -->|"是"| D1["✅ 放行，执行视图函数"]
+    end
+
+    subgraph DECORATOR2["@role_required(*roles) 装饰器"]
+        direction TB
+        A2(["📥 请求受保护路由"]) --> B2{"session 中<br/>是否存在 user_id？"}
+        B2 -->|"否"| C2["🔀 重定向到 /login"]
+        B2 -->|"是"| D2{"session.role<br/>是否在允许列表中？"}
+        D2 -->|"否"| E2["⚠️ flash: '您没有权限访问该页面'"]
+        E2 --> F2["🔀 重定向到 /dashboard"]
+        D2 -->|"是"| G2["✅ 放行，执行视图函数"]
+    end
+
+    style D1 fill:#dcfce7,stroke:#22c55e,color:#14532d
+    style G2 fill:#dcfce7,stroke:#22c55e,color:#14532d
+    style C1 fill:#fee2e2,stroke:#ef4444,color:#7f1d1d
+    style C2 fill:#fee2e2,stroke:#ef4444,color:#7f1d1d
+    style E2 fill:#fef3c7,stroke:#f59e0b,color:#78350f
+        </div>
+    </div>
+
+    <!-- ===== Session 生命周期 ===== -->
+    <div class="chart-section">
+        <h2><span class="icon icon-lifecycle">🔄</span> Session 生命周期 & 登出 / 注销流程</h2>
+        <p class="desc">从登录创建 Session 到登出销毁，以及用户自助注销的完整路径。</p>
+        <div class="mermaid">
+flowchart TD
+    subgraph SESSION["Session 生命周期"]
+        direction LR
+        S1(["🔐 登录成功"]) --> S2["📝 session 写入<br/>━━━━━━━━<br/>user_id, username<br/>nickname, role<br/>(merchant_id / rider_id)"]
+        S2 --> S3["🌐 后续请求携带<br/>session cookie"]
+        S3 --> S4["🛡️ 装饰器校验<br/>@login_required<br/>@role_required"]
+        S4 --> S5["✅ 授权访问"]
+    end
+
+    subgraph LOGOUT["登出流程 /logout"]
+        direction TB
+        L1(["👤 用户点击登出"]) --> L2["🧹 session.clear()<br/>清空所有 session 数据"]
+        L2 --> L3["💬 flash: '已退出登录'"]
+        L3 --> L4["🔀 redirect → /login"]
+    end
+
+    subgraph DEACTIVATE["注销账户 POST /api/account/deactivate"]
+        direction TB
+        D1(["👤 用户请求注销"]) --> D2{"当前角色<br/>是否为 admin？"}
+        D2 -->|"是"| D3["🚫 jsonify: '管理员不能通过此方式注销'"]
+        D2 -->|"否"| D4["💾 UPDATE user SET status=0<br/>（软删除）"]
+        D4 --> D5{"数据库操作<br/>是否成功？"}
+        D5 -->|"失败"| D6["❌ jsonify: '注销失败: {error}'"]
+        D5 -->|"成功"| D7["🧹 session.clear()"]
+        D7 --> D8["✅ jsonify: '账户已注销'<br/>→ 前端跳转 /login"]
+    end
+
+    S5 -.->|"登出"| L1
+    S5 -.->|"注销"| D1
+
+    style S2 fill:#dcfce7,stroke:#22c55e,color:#14532d
+    style S5 fill:#dcfce7,stroke:#22c55e,color:#14532d
+    style L2 fill:#dbeafe,stroke:#3b82f6,color:#1e3a5f
+    style D4 fill:#fef3c7,stroke:#f59e0b,color:#78350f
+    style D8 fill:#dcfce7,stroke:#22c55e,color:#14532d
+    style D3 fill:#fee2e2,stroke:#ef4444,color:#7f1d1d
+    style D6 fill:#fee2e2,stroke:#ef4444,color:#7f1d1d
+        </div>
+    </div>
+
+    <!-- ===== 关键设计要点 ===== -->
+    <div class="key-points">
+        <div class="key-point">
+            <h3>🔒 密码安全</h3>
+            <p>密码经过 <code>hash_password()</code> 哈希后存储，验证时使用 <code>verify_password()</code> 比对哈希值，数据库不存储明文密码。</p>
+        </div>
+        <div class="key-point">
+            <h3>🛡️ 统一错误提示</h3>
+            <p>用户名不存在 与 密码错误 返回<strong>相同的错误消息</strong>（"用户名或密码错误"），防止恶意用户枚举有效用户名。</p>
+        </div>
+        <div class="key-point">
+            <h3>🚫 账户禁用检查</h3>
+            <p>登录时校验 <code>status</code> 字段，<code>status=0</code> 的账户即使凭据正确也会被拒绝，提示"账户已被禁用"。</p>
+        </div>
+        <div class="key-point">
+            <h3>🔑 Session 管理</h3>
+            <p>登录成功后在服务端 Session 中存储用户身份信息，后续请求通过 <code>@login_required</code> 装饰器校验，无需重复登录。</p>
+        </div>
+        <div class="key-point">
+            <h3>👥 角色分发</h3>
+            <p>登录后根据角色（admin / merchant / rider / user）自动跳转到对应 Dashboard，并在 Session 中预加载 merchant_id 或 rider_id。</p>
+        </div>
+        <div class="key-point">
+            <h3>🗑️ 软删除设计</h3>
+            <p>注销账户采用软删除（<code>UPDATE status=0</code>），保留数据以供审计，而非物理删除记录。</p>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    mermaid.initialize({
+        startOnLoad: true,
+        theme: 'default',
+        flowchart: {
+            useMaxWidth: true,
+            htmlLabels: true,
+            curve: 'basis',
+            padding: 20,
+            nodeSpacing: 50,
+            rankSpacing: 50,
+        },
+        securityLevel: 'loose',
+    });
+</script>
+</body>
+</html>

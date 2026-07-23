@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}订单管理{% endblock %}
+
+{% block content %}
+<!-- ═══ 订单状态左边框颜色: 不同状态不同颜色 ═══ -->
+<style>
+.order-card { border-radius: 12px; border-left: 4px solid; margin-bottom: 8px; }
+.order-card.status-pending { border-left-color: #e67e22; }
+.order-card.status-accepted { border-left-color: #2ecc71; }
+.order-card.status-delivering { border-left-color: #3498db; }
+.order-card.status-completed { border-left-color: #27ae60; }
+.order-card.status-cancelled { border-left-color: #e74c3c; }
+</style>
+
+<!-- ═══ 顶部: 状态筛选标签 + 搜索框 ═══ -->
+<div class="row g-2 mb-3">
+    <!-- "全部"按钮 + 总数 -->
+    <div class="col-auto">
+        <a href="?" class="btn btn-sm {{ 'btn-primary' if not status_filter else 'btn-outline-secondary' }}">
+            全部 <span class="badge bg-light text-dark ms-1">{{ status_counts|sum(attribute='cnt') }}</span>
+        </a>
+    </div>
+    <!-- 5个状态筛选按钮: 待接单/已接单/配送中/已完成/已取消 -->
+    {% set colors = {'pending':'warning','accepted':'info','delivering':'primary','completed':'success','cancelled':'danger'} %}
+    {% set statuses = ['pending','accepted','delivering','completed','cancelled'] %}
+    {% for st in statuses %}
+    <div class="col-auto">
+        <a href="?status={{ st }}" class="btn btn-sm {{ 'btn-'+colors[st] if status_filter==st else 'btn-outline-'+colors[st] }}">
+            {{ {'pending':'待接单','accepted':'已接单','delivering':'配送中','completed':'已完成','cancelled':'已取消'}[st] }}
+            {% for sc in status_counts %}{% if sc.status == st %}<span class="badge bg-light text-dark ms-1">{{ sc.cnt }}</span>{% endif %}{% endfor %}
+        </a>
+    </div>
+    {% endfor %}
+    <!-- 搜索表单: 按订单号/顾客/商家模糊搜索 -->
+    <div class="col-auto ms-auto">
+        <form class="input-group input-group-sm" method="GET">
+            {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+            <input type="text" name="search" class="form-control" placeholder="搜索订单号/顾客/商家..." value="{{ search }}">
+            <button class="btn btn-outline-primary"><i class="bi bi-search"></i></button>
+        </form>
+    </div>
+</div>
+
+<!-- ═══ 订单列表: 每条订单一行，显示商家/顾客/金额/状态/骑手/时间/操作 ═══ -->
+{% if orders %}
+{% for o in orders %}
+<div class="card order-card status-{{ o.status }} mb-2">
+    <div class="card-body p-3">
+        <div class="row align-items-center">
+            <div class="col-md-2">
+                <strong>{{ o.merchant_name }}</strong>
+                <br><small class="text-muted">{{ o.order_no }}</small>
+            </div>
+            <div class="col-md-1">
+                <small>{{ o.nickname }}</small>
+            </div>
+            <div class="col-md-1">
+                <span class="fw-bold">¥{{ o.actual_amount }}</span>
+            </div>
+            <div class="col-md-2">
+                <!-- 状态徽章 -->
+                <span class="badge bg-{{ {'pending':'warning','accepted':'info','delivering':'primary','completed':'success','cancelled':'danger'}[o.status] }}">
+                    {{ {'pending':'待接单','accepted':'已接单','delivering':'配送中','completed':'已完成','cancelled':'已取消'}[o.status] }}
+                </span>
+            </div>
+            <div class="col-md-1">
+                <small>{{ o.rider_name }}</small>
+            </div>
+            <div class="col-md-2">
+                <small class="text-muted">{{ o.created_at.strftime('%m-%d %H:%M') if o.created_at }}</small>
+            </div>
+            <div class="col-md-3 text-end">
+                <!-- 查看详情 + 取消订单(仅非终态订单) -->
+                <a href="{{ url_for('admin_order_detail', order_id=o.order_id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i> 详情</a>
+                {% if o.status not in ('completed','cancelled') %}
+                <button class="btn btn-sm btn-outline-danger" onclick="cancelOrder({{ o.order_id }})"><i class="bi bi-x-circle"></i> 取消</button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% else %}
+<div class="text-center py-5 text-muted"><i class="bi bi-inbox" style="font-size:4rem;"></i><p>暂无订单</p></div>
+{% endif %}
+{% endblock %}
+
+<!-- ═══ 页面脚本: AJAX 调用取消订单API ═══ -->
+{% block extra_scripts %}
+<script>
+function cancelOrder(oid) {
+    if (!confirm('确定取消该订单？库存将会恢复。')) return;
+    // POST 到 /api/admin/order/cancel，成功后刷新页面
+    fetch('/api/admin/order/cancel', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({order_id: oid, reason: '管理员取消'})
+    })
+    .then(r => r.json())
+    .then(d => { alert(d.msg); if (d.success) location.reload(); });
+}
+</script>
+{% endblock %}
